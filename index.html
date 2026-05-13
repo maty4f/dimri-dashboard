@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>דשבורד דירות - דמרי רמות אשקלון</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1a1a2e;--primary:#2c3e7b;--accent:#f5c518;--green:#27ae60;--red:#e74c3c;--blue:#3498db;--border:#e0e4ef;--row3:#e8f5e9;--row4:#e3f2fd;--row5:#fce4ec;--option1:#fff8e1;--shadow:0 2px 12px rgba(44,62,123,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);direction:rtl;padding:16px;max-width:1400px;margin:0 auto}
+h1{text-align:center;color:var(--primary);margin-bottom:4px;font-size:1.6em}
+.subtitle{text-align:center;color:#666;margin-bottom:20px;font-size:.9em}
+.option1-card{background:linear-gradient(135deg,var(--primary),#1a237e);color:#fff;border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.option1-card .badge{background:var(--accent);color:var(--primary);font-weight:bold;border-radius:20px;padding:6px 16px;font-size:.85em}
+.option1-card .title{font-size:1.3em;font-weight:bold}
+.option1-card .details{display:flex;gap:16px;flex-wrap:wrap;font-size:.9em;opacity:.9}
+.option1-card .profit{font-size:1.4em;font-weight:bold;color:var(--accent)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.summary-card{background:var(--card);border-radius:10px;padding:16px;text-align:center;box-shadow:var(--shadow);border-top:3px solid var(--primary)}
+.summary-card .num{font-size:1.6em;font-weight:bold;color:var(--primary)}
+.summary-card .label{font-size:.8em;color:#666;margin-top:4px}
+.filters{background:var(--card);border-radius:10px;padding:16px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-group label{font-size:.75em;color:#666;font-weight:bold}
+.filter-group select,.filter-group input[type=range]{padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.85em;background:#fff}
+.btn-group{display:flex;gap:4px}
+.btn{padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;font-size:.8em;transition:.2s}
+.btn:hover{background:var(--primary);color:#fff}
+.btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn.reset{background:var(--red);color:#fff;border-color:var(--red);font-size:.75em}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.chart-container{background:var(--card);border-radius:10px;padding:16px;box-shadow:var(--shadow);position:relative;height:320px}
+.chart-container canvas{max-height:280px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);font-size:.82em}
+thead{background:var(--primary);color:#fff;position:sticky;top:0;z-index:1}
+th{padding:10px 8px;cursor:pointer;white-space:nowrap;user-select:none;font-size:.8em}
+th:hover{background:#1a237e}
+th .arrow{font-size:.7em;margin-right:2px}
+td{padding:8px;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap}
+tr.rooms3{background:var(--row3)}
+tr.rooms4{background:var(--row4)}
+tr.rooms5{background:var(--row5)}
+tr.option1-row{background:var(--option1);font-weight:bold;border:2px solid var(--accent)}
+tr.sold-row{opacity:.4;text-decoration:line-through}
+tr.sold-row td{color:#999}
+tr:hover{filter:brightness(.96)}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.75em;font-weight:bold}
+.tag-sea{background:#e3f2fd;color:#1565c0}
+.tag-sun{background:#fff8e1;color:#f57f17}
+.tag-corner{background:#e8f5e9;color:#2e7d32}
+.tag-nw{background:#f3e5f5;color:#7b1fa2}
+.tag-ne{background:#efebe9;color:#5d4037}
+.tag-e{background:#fce4ec;color:#c62828}
+.park2{color:var(--green);font-weight:bold}
+.sold-btn{cursor:pointer;border:none;border-radius:4px;padding:2px 8px;font-size:.75em}
+.sold-btn.available{background:#e8f5e9;color:#2e7d32}
+.sold-btn.sold{background:#ffcdd2;color:#c62828}
+.table-wrap{overflow-x:auto;margin-bottom:20px;border-radius:10px}
+.footer{text-align:center;color:#999;font-size:.75em;padding:20px 0}
+.lang-toggle{position:fixed;top:12px;left:12px;z-index:99;display:flex;gap:4px}
+.lang-toggle .btn{font-size:.75em;padding:4px 10px;border-radius:12px;opacity:.8}
+.lang-toggle .btn.active{opacity:1}
+.tabs{display:flex;gap:0;margin-bottom:0;border-bottom:3px solid var(--primary)}
+.tab{padding:10px 24px;cursor:pointer;font-size:.9em;font-weight:bold;border-radius:8px 8px 0 0;background:var(--border);color:#666;transition:.2s;border:1px solid transparent;border-bottom:none}
+.tab:hover{background:#dde1f0}
+.tab.active{background:var(--primary);color:#fff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.rec-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:0 0 10px 10px;overflow:hidden;box-shadow:var(--shadow);font-size:.85em}
+.rec-table thead{background:var(--green);color:#fff}
+.rec-table th{padding:10px 8px;font-size:.8em;white-space:nowrap}
+.rec-table td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:center}
+.rec-table tr:hover{background:#f0f7ff}
+.rec-table .rank-badge{display:inline-block;width:28px;height:28px;line-height:28px;border-radius:50%;font-weight:bold;color:#fff;text-align:center;font-size:.85em}
+.rank-1{background:var(--accent);color:var(--primary)}
+.rank-2{background:#c0c0c0;color:#333}
+.rank-3{background:#cd7f32;color:#fff}
+.rank-other{background:var(--border);color:#666}
+.score-bar{display:inline-block;height:8px;border-radius:4px;background:var(--green);vertical-align:middle;margin-right:4px}
+.rec-note{font-size:.75em;color:#666;padding:12px;background:var(--card);border-radius:0 0 10px 10px}
+@media(max-width:768px){
+  body{padding:8px}
+  h1{font-size:1.2em}
+  .subtitle{font-size:.75em;margin-bottom:12px}
+  /* Option 1 card */
+  .option1-card{flex-direction:column;padding:14px;gap:10px}
+  .option1-card .title{font-size:1.1em}
+  .option1-card .details{gap:8px;font-size:.8em}
+  .option1-card .profit{font-size:1.2em}
+  /* Summary cards - 2 per row */
+  .summary{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+  .summary-card{padding:10px}
+  .summary-card .num{font-size:1.2em}
+  .summary-card .label{font-size:.7em}
+  /* Tabs */
+  .tabs{overflow-x:auto}
+  .tab{padding:10px 16px;font-size:.8em;white-space:nowrap}
+  /* Filters - vertical stack */
+  .filters{flex-direction:column;padding:12px;gap:8px;align-items:stretch}
+  .filter-group{flex-direction:row;align-items:center;justify-content:space-between}
+  .filter-group label{min-width:70px;font-size:.7em}
+  .filter-group select{flex:1}
+  .filter-group input[type=range]{flex:1}
+  .btn-group{flex-wrap:wrap}
+  .btn-group .btn{padding:6px 10px;font-size:.75em}
+  .btn.reset{width:100%;padding:8px}
+  /* Charts - 1 column, shorter */
+  .charts{grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+  .chart-container{height:240px;padding:10px}
+  /* Table - compact */
+  table{font-size:.7em}
+  th{padding:6px 4px;font-size:.65em}
+  td{padding:5px 3px;font-size:.7em}
+  .tag{padding:1px 5px;font-size:.65em}
+  .sold-btn{padding:3px 6px;font-size:.7em}
+  /* Rec table */
+  .rec-table{font-size:.7em}
+  .rec-table th{padding:6px 4px;font-size:.65em}
+  .rec-table td{padding:6px 4px}
+  .rank-badge{width:22px;height:22px;line-height:22px;font-size:.75em}
+  .rec-note{font-size:.65em;padding:8px}
+  /* Admin bar */
+  #adminBar{padding:10px;gap:8px}
+  #adminBar .btn{font-size:.8em;padding:10px 14px;width:100%}
+  #syncBtn{width:100%!important}
+  /* Lang toggle */
+  .lang-toggle{top:6px;left:6px}
+  .lang-toggle .btn{font-size:.65em;padding:3px 8px}
+  /* Footer */
+  .footer{font-size:.6em;padding:10px 0}
+}
+@media(max-width:380px){
+  .summary{grid-template-columns:1fr}
+  .option1-card>div{width:100%;text-align:center}
+  h1{font-size:1em}
+  table{font-size:.62em}
+  th,td{padding:4px 2px}
+}
+</style>
+</head>
+<body>
+<div class="lang-toggle">
+  <button class="btn active" onclick="setLang('he')">עברית</button>
+  <button class="btn" onclick="setLang('ru')">Русский</button>
+</div>
+
+<h1 id="mainTitle">דמרי רמות אשקלון - דשבורד דירות</h1>
+<p class="subtitle">הגרלה 2330 | מגרש 100 | מקום 23 מתוך 42 | שכונת אבן עזרא</p>
+
+<div class="option1-card" id="option1">
+  <div>
+    <span class="badge">אופציה 1</span>
+    <div class="title" style="margin-top:8px">בניין 5 | דירה 6 | קומה 2 | C</div>
+    <div class="details">
+      <span>4 חדרים</span><span>108.82 מ"ר</span><span>2 חניות</span><span>כיוון: דר-מע+דר-מז (שמש!)</span>
+    </div>
+  </div>
+  <div style="text-align:center"><div style="font-size:.8em;opacity:.7">מחיר</div><div style="font-size:1.2em">1,246,566</div></div>
+  <div style="text-align:center"><div style="font-size:.8em;opacity:.7">החזר/חודש</div><div style="font-size:1.2em">5,047</div></div>
+  <div style="text-align:center"><div style="font-size:.8em;opacity:.7">שווי שוק 2026</div><div style="font-size:1.2em" id="opt1mkt"></div></div>
+  <div style="text-align:center"><div style="font-size:.8em;opacity:.7">רווח 2031 (5%)</div><div class="profit" id="opt1profit"></div></div>
+</div>
+
+<div class="summary" id="summaryCards"></div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('dashboard')">דשבורד</div>
+  <div class="tab" onclick="switchTab('recommended')">רשימה מומלצת</div>
+</div>
+
+<div id="tab-recommended" class="tab-content">
+  <div class="table-wrap" style="margin-top:0;border-radius:0 0 10px 10px">
+    <table class="rec-table"><thead><tr id="recHead"></tr></thead><tbody id="recBody"></tbody></table>
+  </div>
+  <div class="rec-note" id="recNote"></div>
+</div>
+
+<div id="tab-dashboard" class="tab-content active">
+
+<div class="filters">
+  <div class="filter-group"><label>חדרים</label>
+    <div class="btn-group" id="roomFilter">
+      <button class="btn active" data-val="all">הכל</button>
+      <button class="btn" data-val="3">3</button>
+      <button class="btn" data-val="4">4</button>
+      <button class="btn" data-val="5">5</button>
+    </div>
+  </div>
+  <div class="filter-group"><label>חניות</label>
+    <div class="btn-group" id="parkFilter">
+      <button class="btn active" data-val="all">הכל</button>
+      <button class="btn" data-val="1">1</button>
+      <button class="btn" data-val="2">2</button>
+    </div>
+  </div>
+  <div class="filter-group"><label>בניין</label>
+    <div class="btn-group" id="buildFilter">
+      <button class="btn active" data-val="all">הכל</button>
+      <button class="btn" data-val="5">5</button>
+      <button class="btn" data-val="6">6</button>
+    </div>
+  </div>
+  <div class="filter-group"><label>כיוון</label>
+    <select id="dirFilter">
+      <option value="all">הכל</option>
+      <option value="מערב">מערב (ים)</option>
+      <option value="דר-מע+דר-מז">דר-מע+דר-מז (פינה דרום)</option>
+      <option value="דר-מז">דר-מז (שמש)</option>
+      <option value="מזרח">מזרח</option>
+      <option value="צפ-מע">צפ-מע</option>
+      <option value="צפ-מז+צפ-מע">צפ-מז+צפ-מע (פינה צפון)</option>
+      <option value="דר-מז+דר-מע">דר-מז+דר-מע (פינה דרום)</option>
+    </select>
+  </div>
+  <div class="filter-group"><label id="floorLabel">קומה מינימלית: 1</label>
+    <input type="range" id="floorFilter" min="1" max="10" value="1">
+  </div>
+  <div class="filter-group"><label id="priceLabel">מחיר מקסימלי: 1,500K</label>
+    <input type="range" id="priceFilter" min="800" max="1500" value="1500" step="10">
+  </div>
+  <div class="filter-group"><label>נמכרו</label>
+    <div class="btn-group" id="soldFilter">
+      <button class="btn active" data-val="hide">הסתר</button>
+      <button class="btn" data-val="show">הצג</button>
+      <button class="btn" data-val="only">רק נמכרו</button>
+    </div>
+  </div>
+  <button class="btn reset" onclick="resetFilters()">איפוס</button>
+</div>
+
+<div class="charts">
+  <div class="chart-container"><canvas id="scatterChart"></canvas></div>
+  <div class="chart-container"><canvas id="profitChart"></canvas></div>
+  <div class="chart-container"><canvas id="pieChart"></canvas></div>
+  <div class="chart-container"><canvas id="floorChart"></canvas></div>
+</div>
+
+<div class="table-wrap">
+  <table><thead><tr id="tableHead"></tr></thead><tbody id="tableBody"></tbody></table>
+</div>
+
+</div><!-- end tab-dashboard -->
+
+<div id="adminBar" style="background:var(--card);border-radius:10px;padding:12px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">
+  <button class="btn" id="adminBtn" onclick="enterAdmin()" style="font-size:.9em;padding:10px 20px">&#128274; כניסת עריכה</button>
+  <span id="adminStatus" style="font-size:.8em;color:#999"></span>
+  <button class="btn" id="syncBtn" onclick="copySync()" style="display:none;font-size:.85em;padding:8px 16px;background:var(--blue);color:#fff;border-color:var(--blue)">&#128279; העתק קישור סנכרון</button>
+</div>
+
+<div class="footer">
+  * כיוונים מאושרים מלוח הפרויקט. שווי שוק ורווח = הערכה בלבד.<br>
+  החזר חודשי: 30 שנה, 5.05% קבועה, 300K הון עצמי. | דמיטרי פרנקלזון | הגרלה 2330
+</div>
+
+<script>
+// Market data: base 17K/sqm new, +1.2%/floor, direction premiums, parking 70K
+// CONFIRMED directions from user:
+// B5: B=מערב(sea), C=דר-מע(SW,good!), F=דר-מז(SE), F1=צפ-מז+צפ-מע, D=צפ-מז+צפ-מע, D1=מזרח, E=דר-מז
+// B6 mirror: *B=מזרח, *C=צפ-מז, *F=צפ-מע, *F1=דר-מז+דר-מע, *D=דר-מז+דר-מע, *D1=מערב, *E=צפ-מע
+// C faces SW (west side = best for 4 rooms), F faces SE (east side = less good)
+function calcMarket(d){
+  const BASE=17000;
+  const floorMult=1+d.fl*0.012;
+  // Direction premiums: מערב(sea)=+6%, דר-מע(SW)=+5%, דר-מז(SE)=+2%, דר-מז+דר-מע(corner south)=+4%
+  // מזרח(E)=-3%, צפ-מע(NW)=-1%, צפ-מז(NE)=-2%, צפ-מז+צפ-מע(corner north)=-2%, צפ-מע+צפ-מז=-2%
+  const dirP={"מערב":1.06,"דר-מע":1.05,"דר-מז":1.02,"דר-מז+דר-מע":1.04,"דר-מע+דר-מז":1.04,
+    "מזרח":0.97,"צפ-מע":0.99,"צפ-מז":0.98,"צפ-מז+צפ-מע":0.98,"צפ-מע+צפ-מז":0.98};
+  const dirMult=dirP[d.dir]||1.0;
+  const parkBonus=(d.park===2)?70000:0;
+  return Math.round(d.sqm*BASE*floorMult*dirMult+parkBonus);
+}
+function calcProfit2031(d,rate){const mv=calcMarket(d);const mv2031=Math.round(mv*Math.pow(1+rate,5));return mv2031-d.price;}
+const DATA=[
+// Building 5: B=מערב(sea), C=דר-מע(SW), F=דר-מז(SE), F1=צפ-מז+צפ-מע, D=צפ-מז+צפ-מע, D1=מזרח, E=דר-מז
+{b:5,apt:3,fl:1,rooms:5,type:"B",dir:"מערב",sqm:123.39,balc:13.02,stor:6.36,park:1,price:1405815},
+{b:5,apt:5,fl:2,rooms:5,type:"B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:1,price:1412222},
+{b:5,apt:6,fl:2,rooms:4,type:"C",dir:"מערב",sqm:108.82,balc:13.02,stor:5.49,park:2,price:1246566},
+{b:5,apt:7,fl:2,rooms:3,type:"D",dir:"צפ-מז+צפ-מע",sqm:78.46,balc:10.01,stor:6.87,park:1,price:896931},
+{b:5,apt:8,fl:2,rooms:3,type:"E",dir:"דר-מז",sqm:76.04,balc:10.06,stor:6.67,park:1,price:871077},
+{b:5,apt:9,fl:2,rooms:3,type:"D1",dir:"מזרח",sqm:78.46,balc:10.01,stor:6.44,park:1,price:895141},
+{b:5,apt:10,fl:3,rooms:5,type:"B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:1,price:1420958},
+{b:5,apt:11,fl:3,rooms:4,type:"C",dir:"מערב",sqm:108.82,balc:13.02,stor:5.49,park:1,price:1228314},
+{b:5,apt:12,fl:3,rooms:3,type:"D",dir:"צפ-מז+צפ-מע",sqm:78.46,balc:10.01,stor:6.87,park:1,price:901507},
+{b:5,apt:13,fl:3,rooms:3,type:"E",dir:"דר-מז",sqm:76.04,balc:10.06,stor:6.67,park:1,price:875521},
+{b:5,apt:15,fl:4,rooms:5,type:"B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:2,price:1455969},
+{b:5,apt:16,fl:4,rooms:4,type:"C",dir:"מערב",sqm:108.82,balc:13.02,stor:5.49,park:1,price:1236072},
+{b:5,apt:18,fl:4,rooms:3,type:"E",dir:"דר-מז",sqm:76.04,balc:10.06,stor:6.67,park:1,price:879965},
+{b:5,apt:20,fl:5,rooms:5,type:"B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:2,price:1464837},
+{b:5,apt:21,fl:5,rooms:4,type:"C",dir:"מערב",sqm:108.82,balc:13.02,stor:5.49,park:1,price:1243830},
+{b:5,apt:23,fl:5,rooms:3,type:"E",dir:"דר-מז",sqm:76.04,balc:10.06,stor:6.67,park:1,price:884410},
+{b:5,apt:26,fl:6,rooms:4,type:"C",dir:"מערב",sqm:108.82,balc:13.02,stor:5.49,park:1,price:1251588},
+{b:5,apt:35,fl:8,rooms:4,type:"F",dir:"דר-מז",sqm:110.19,balc:13.02,stor:5.09,park:1,price:1275103},
+{b:5,apt:36,fl:8,rooms:4,type:"F1",dir:"צפ-מז+צפ-מע",sqm:110.19,balc:13.02,stor:6.00,park:2,price:1306631},
+{b:5,apt:38,fl:9,rooms:4,type:"C",dir:"דר-מע",sqm:108.82,balc:13.02,stor:5.49,park:2,price:1293910},
+{b:5,apt:39,fl:9,rooms:4,type:"F",dir:"דר-מז",sqm:110.19,balc:13.02,stor:4.94,park:1,price:1308941},
+// Building 6 - CONFIRMED from user: *B=מערב, *C=צפ-מע(NW!), *C1=מערב, *F=מזרח, *F1=דר-מז+דר-מע, *D=דר-מז+דר-מע, *D1=מערב, *E=צפ-מע
+{b:6,apt:3,fl:1,rooms:5,type:"*B",dir:"מערב",sqm:123.39,balc:13.02,stor:6.36,park:1,price:1405815},
+{b:6,apt:5,fl:2,rooms:5,type:"*B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:1,price:1412222},
+{b:6,apt:6,fl:2,rooms:4,type:"*C",dir:"צפ-מע",sqm:108.82,balc:13.02,stor:5.49,park:2,price:1246566},
+{b:6,apt:7,fl:2,rooms:3,type:"*D",dir:"דר-מז+דר-מע",sqm:78.46,balc:10.01,stor:6.87,park:1,price:896931},
+{b:6,apt:8,fl:2,rooms:3,type:"*E",dir:"צפ-מע",sqm:76.04,balc:10.06,stor:6.67,park:1,price:871077},
+{b:6,apt:9,fl:2,rooms:3,type:"*D1",dir:"מערב",sqm:78.46,balc:10.01,stor:6.44,park:1,price:895141},
+{b:6,apt:10,fl:3,rooms:5,type:"*B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:1,price:1420958},
+{b:6,apt:11,fl:3,rooms:4,type:"*C",dir:"צפ-מע",sqm:108.82,balc:13.02,stor:5.49,park:1,price:1228314},
+{b:6,apt:12,fl:3,rooms:3,type:"*D",dir:"דר-מז+דר-מע",sqm:78.46,balc:10.01,stor:6.87,park:1,price:901507},
+{b:6,apt:13,fl:3,rooms:3,type:"*E",dir:"צפ-מע",sqm:76.04,balc:10.06,stor:6.67,park:1,price:875521},
+{b:6,apt:15,fl:4,rooms:5,type:"*B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:2,price:1429693},
+{b:6,apt:16,fl:4,rooms:4,type:"*C",dir:"צפ-מע",sqm:108.82,balc:13.02,stor:5.49,park:1,price:1236072},
+{b:6,apt:18,fl:4,rooms:3,type:"*E",dir:"צפ-מע",sqm:76.04,balc:10.06,stor:6.67,park:1,price:879965},
+{b:6,apt:20,fl:5,rooms:5,type:"*B",dir:"מערב",sqm:123.21,balc:13.02,stor:6.36,park:2,price:1464837},
+{b:6,apt:21,fl:5,rooms:4,type:"*C",dir:"צפ-מע",sqm:108.82,balc:13.02,stor:5.49,park:1,price:1243830},
+{b:6,apt:23,fl:5,rooms:3,type:"*E",dir:"צפ-מע",sqm:76.04,balc:10.06,stor:6.67,park:1,price:884410},
+{b:6,apt:35,fl:8,rooms:4,type:"*F",dir:"צפ-מז",sqm:110.19,balc:13.02,stor:5.09,park:1,price:1275103},
+{b:6,apt:36,fl:8,rooms:4,type:"*F1",dir:"דר-מז",sqm:110.19,balc:13.02,stor:6.00,park:2,price:1306631},
+{b:6,apt:38,fl:9,rooms:4,type:"*C",dir:"צפ-מע",sqm:108.82,balc:13.02,stor:5.49,park:2,price:1293910},
+{b:6,apt:39,fl:9,rooms:4,type:"*F",dir:"צפ-מז",sqm:110.19,balc:13.02,stor:4.94,park:1,price:1308941},
+{b:6,apt:41,fl:10,rooms:4,type:"*C1",dir:"דר-מע",sqm:108.21,balc:13.02,stor:6.36,park:1,price:1298271}
+];
+// Add computed fields
+DATA.forEach(d=>{d.market2026=calcMarket(d);d.profit=calcProfit2031(d,0.05);d.profit3=calcProfit2031(d,0.03);d.profit5=calcProfit2031(d,0.05);d.profit7=calcProfit2031(d,0.07);});
+
+// Admin mode
+let isAdmin=false;
+const ADMIN_PASS='maty932';
+function enterAdmin(){
+  if(isAdmin){isAdmin=false;updateAdminUI();render();return;}
+  const p=prompt(currentLang==='he'?'סיסמה:':'Пароль:');
+  if(p===ADMIN_PASS){isAdmin=true;updateAdminUI();render();if(document.getElementById('tab-recommended').classList.contains('active'))renderRecommended();}
+  else if(p!==null){alert(currentLang==='he'?'סיסמה שגויה':'Неверный пароль');}
+}
+function updateAdminUI(){
+  const btn=document.getElementById('adminBtn');
+  const status=document.getElementById('adminStatus');
+  const sync=document.getElementById('syncBtn');
+  if(isAdmin){
+    btn.textContent='🔓 '+(currentLang==='he'?'מצב עריכה פעיל - לחץ לנעול':'Режим ред. - нажми для блокировки');
+    btn.style.background='var(--green)';btn.style.color='#fff';btn.style.borderColor='var(--green)';
+    status.textContent=currentLang==='he'?'לחץ על "זמין/נמכר" בטבלה לשנות':'Нажмите "Доступна/Продана" в таблице';
+    sync.style.display='inline-block';
+  } else {
+    btn.textContent='🔒 '+(currentLang==='he'?'כניסת עריכה':'Вход для редактирования');
+    btn.style.background='';btn.style.color='';btn.style.borderColor='';
+    status.textContent='';
+    sync.style.display='none';
+  }
+}
+
+// Sync via URL hash: #sold=5-20,6-15,...
+// Load from hash first, then localStorage, then empty
+function loadSold(){
+  const hash=window.location.hash;
+  if(hash.startsWith('#sold=')){
+    const items=hash.slice(6).split(',').filter(Boolean);
+    soldSet=new Set(items);
+    saveSold();
+    // clean URL without reload
+    history.replaceState(null,'',window.location.pathname+window.location.search);
+    return;
+  }
+  soldSet=new Set(JSON.parse(localStorage.getItem('sold_apts_v3')||'[]'));
+}
+let soldSet=new Set();
+function saveSold(){localStorage.setItem('sold_apts_v3',JSON.stringify([...soldSet]));}
+function isSold(d){return soldSet.has(d.b+'-'+d.apt);}
+function toggleSold(b,apt){if(!isAdmin)return;const k=b+'-'+apt;if(soldSet.has(k))soldSet.delete(k);else soldSet.add(k);saveSold();render();}
+function copySync(){
+  const items=[...soldSet].join(',');
+  const url=window.location.origin+window.location.pathname+'#sold='+items;
+  navigator.clipboard.writeText(url).then(()=>{
+    alert(currentLang==='he'?'קישור הועתק! פתח אותו במכשיר השני':'Ссылка скопирована! Откройте на другом устройстве');
+  }).catch(()=>{
+    prompt(currentLang==='he'?'העתק את הקישור:':'Скопируйте ссылку:',url);
+  });
+}
+loadSold();
+
+let sortCol="profit5",sortDir=-1;
+let filters={rooms:"all",park:"all",build:"all",dir:"all",minFloor:1,maxPrice:1500000,sold:"hide"};
+let charts={};
+
+function fmt(n){return n.toLocaleString("he-IL")}
+function monthly(price){const m=price-300000;const r=0.0505/12;const n=360;return Math.round(m*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1));}
+
+function dirTag(d,lang){
+  const ruMap={"מערב":"Запад(море)","מזרח":"Восток","דר-מע+דר-מז":"ЮЗ+ЮВ(солнце)","דר-מז+דר-מע":"ЮВ+ЮЗ(солнце)","דר-מז":"ЮВ","צפ-מע+צפ-מז":"СЗ+СВ","צפ-מז+צפ-מע":"СВ+СЗ","צפ-מע":"СЗ"};
+  const label = lang==="ru" ? (ruMap[d]||d) : d;
+  if(d==="מערב") return `<span class="tag tag-sea">${label}</span>`;
+  if(d.includes("דר-מע+דר-מז")||d.includes("דר-מז+דר-מע")) return `<span class="tag tag-corner">${label}</span>`;
+  if(d.includes("דר-מז")) return `<span class="tag tag-sun">${label}</span>`;
+  if(d==="מזרח") return `<span class="tag tag-e">${label}</span>`;
+  if(d.includes("צפ-מע+צפ-מז")||d.includes("צפ-מז+צפ-מע")) return `<span class="tag tag-ne">${label}</span>`;
+  if(d.includes("צפ-מע")) return `<span class="tag tag-nw">${label}</span>`;
+  return `<span class="tag">${label}</span>`;
+}
+
+function getFiltered(){
+  return DATA.filter(d=>{
+    if(filters.rooms!=="all"&&d.rooms!==+filters.rooms) return false;
+    if(filters.park!=="all"&&d.park!==+filters.park) return false;
+    if(filters.build!=="all"&&d.b!==+filters.build) return false;
+    if(filters.dir!=="all"&&d.dir!==filters.dir) return false;
+    if(d.fl<filters.minFloor) return false;
+    if(d.price>filters.maxPrice) return false;
+    const s=isSold(d);
+    if(filters.sold==="hide"&&s) return false;
+    if(filters.sold==="only"&&!s) return false;
+    return true;
+  });
+}
+
+const T={
+  he:{tabDash:"דשבורד",tabRec:"רשימה מומלצת",title:"דמרי רמות אשקלון - דשבורד דירות",subtitle:"הגרלה 2330 | מגרש 100 | מקום 23 מתוך 42 | שכונת אבן עזרא",
+    opt1badge:"אופציה 1",opt1title:"בניין 5 | דירה 6 | קומה 2 | C",
+    opt1d:["4 חדרים",'108.82 מ"ר',"2 חניות","כיוון: דר-מע+דר-מז (שמש!)"],
+    price:"מחיר",monthly:"החזר/חודש",profitL:"רווח מוערך",
+    rooms:"חדרים",parking:"חניות",building:"בניין",direction:"כיוון",all:"הכל",
+    minFloor:"קומה מינימלית",maxPrice:"מחיר מקסימלי",reset:"איפוס",
+    soldLabel:"נמכרו",soldHide:"הסתר",soldShow:"הצג",soldOnly:"רק נמכרו",
+    apartments:"דירות",avgPrice:"ממוצע מחיר",avgProfit:"ממוצע רווח",monthlyRange:"טווח החזר חודשי",park2:"עם 2 חניות",
+    col:{rank:"#",b:"בניין",apt:"דירה",fl:"קומה",rooms:"חדרים",type:"טיפוס",dir:"כיוון",sqm:"שטח",balc:"מרפסת",stor:"מחסן",park:"חניות",price:"מחיר",monthly:"החזר/חודש",market2026:"שווי 2026",profit3:"רווח 3%",profit5:"רווח 5%",profit7:"רווח 7%",sold:"סטטוס"},
+    avgMarket:"שווי שוק 2026",cs:"מחיר vs קומה",cp:"טופ 20 רווח 2031 בסיסי (K)",cpi:"התפלגות לפי חדרים",cf:"ממוצע רווח 2031 לפי קומה (K)",
+    pa:"מחיר (K)",fa:"קומה",pra:"רווח (K)",apra:"רווח ממוצע (K)",
+    p3:"3 חדרים",p4:"4 חדרים",p5:"5 חדרים",fp:"קומה ",
+    avail:"זמין",soldS:"נמכר",
+    f1:'* כיוונים מאושרים מלוח הפרויקט. שווי שוק: 17K/מ"ר בסיס + פרמיית קומה 1.2%/ק + כיוון + חנייה. תחזית 2031: 3 תרחישים (3%/5%/7% שנתי).',
+    f2:'החזר: 30 שנה, 5.05% קבועה, 300K הון עצמי. | מקורות: מדדירות, קנטה, nadlanmaster, bizportal | דמיטרי פרנקלזון | הגרלה 2330'},
+  ru:{tabDash:"Панель",tabRec:"Рекомендации",title:"Димри Рамот Ашкелон - панель квартир",subtitle:"Лотерея 2330 | Участок 100 | Место 23 из 42 | Район Эвен Эзра",
+    opt1badge:"Вариант 1",opt1title:"Дом 5 | Кв. 6 | Этаж 2 | C",
+    opt1d:["4 комнаты","108.82 м²","2 парковки","ЮЗ+ЮВ (солнце!)"],
+    price:"Цена",monthly:"Платёж/мес",profitL:"Прибыль",
+    rooms:"Комнаты",parking:"Парковки",building:"Дом",direction:"Направление",all:"Все",
+    minFloor:"Мин. этаж",maxPrice:"Макс. цена",reset:"Сброс",
+    soldLabel:"Проданные",soldHide:"Скрыть",soldShow:"Показать",soldOnly:"Только прод.",
+    apartments:"Квартиры",avgPrice:"Средняя цена",avgProfit:"Ср. прибыль",monthlyRange:"Диапазон платежей",park2:"С 2 парковками",
+    col:{rank:"#",b:"Дом",apt:"Кв.",fl:"Этаж",rooms:"Комн.",type:"Тип",dir:"Направл.",sqm:"Площ.",balc:"Балкон",stor:"Клад.",park:"Парк.",price:"Цена",monthly:"Платёж",market2026:"Рынок 2026",profit3:"Приб. 3%",profit5:"Приб. 5%",profit7:"Приб. 7%",sold:"Статус"},
+    avgMarket:"Рынок 2026",cs:"Цена vs Этаж",cp:"Топ 20 прибыль 2031 (K)",cpi:"По комнатам",cf:"Ср. прибыль 2031 по этажам (K)",
+    pa:"Цена (K)",fa:"Этаж",pra:"Прибыль (K)",apra:"Ср. прибыль (K)",
+    p3:"3 комн.",p4:"4 комн.",p5:"5 комн.",fp:"Этаж ",
+    avail:"Доступна",soldS:"Продана",
+    f1:"* Направления подтверждены. Рынок: 17K/м² база + 1.2%/этаж + направление + парковка. Прогноз 2031: 3 сценария (3%/5%/7% в год).",
+    f2:"Платёж: 30 лет, 5.05% фикс., 300K капитал. | Источники: мададирот, канта, nadlanmaster, bizportal | Дмитрий Франкельзон | Лотерея 2330"}
+};
+let currentLang="he";
+
+function setLang(lang){
+  currentLang=lang;
+  document.querySelectorAll(".lang-toggle .btn").forEach(b=>b.classList.remove("active"));
+  document.querySelector(`.lang-toggle .btn[onclick="setLang('${lang}')"]`).classList.add("active");
+  document.documentElement.lang=lang==="he"?"he":"ru";
+  document.documentElement.dir=lang==="he"?"rtl":"ltr";
+  document.body.style.direction=lang==="he"?"rtl":"ltr";
+  const t=T[lang];
+  document.getElementById("mainTitle").textContent=t.title;
+  document.querySelector(".subtitle").textContent=t.subtitle;
+  document.querySelector(".option1-card .badge").textContent=t.opt1badge;
+  document.querySelector(".option1-card .title").textContent=t.opt1title;
+  const det=document.querySelectorAll(".option1-card .details span");
+  if(det.length>=4){det[0].textContent=t.opt1d[0];det[1].textContent=t.opt1d[1];det[2].textContent=t.opt1d[2];det[3].textContent=t.opt1d[3];}
+  document.querySelectorAll(".option1-card div[style*='opacity:.7']").forEach((el,i)=>{el.textContent=[t.price,t.monthly,t.avgMarket||'שווי 2026',t.profitL+' 2031'][i]||el.textContent;});
+  const fl=document.querySelectorAll(".filter-group>label");
+  [t.rooms,t.parking,t.building,t.direction].forEach((v,i)=>{if(fl[i])fl[i].textContent=v;});
+  document.getElementById("floorLabel").textContent=t.minFloor+": "+document.getElementById("floorFilter").value;
+  document.getElementById("priceLabel").textContent=t.maxPrice+": "+Number(document.getElementById("priceFilter").value).toLocaleString()+"K";
+  // sold filter labels
+  const sf=document.querySelectorAll("#soldFilter .btn");
+  if(sf.length>=3){sf[0].textContent=t.soldHide;sf[1].textContent=t.soldShow;sf[2].textContent=t.soldOnly;}
+  const sfl=fl[6]; if(sfl) sfl.textContent=t.soldLabel;
+  document.querySelectorAll('.btn-group .btn[data-val="all"]').forEach(b=>b.textContent=t.all);
+  document.querySelector(".btn.reset").textContent=t.reset;
+  document.querySelector(".footer").innerHTML=t.f1+"<br>"+t.f2;
+  // Update tab labels
+  const tabs=document.querySelectorAll('.tabs .tab');
+  if(tabs.length>=2){tabs[0].textContent=t.tabDash;tabs[1].textContent=t.tabRec;}
+  render();
+  if(document.getElementById('tab-recommended').classList.contains('active')) renderRecommended();
+}
+
+function getCols(){
+  const t=T[currentLang];
+  return [{key:"rank",label:t.col.rank,w:"35px"},{key:"sold",label:t.col.sold,w:"60px"},{key:"b",label:t.col.b,w:"45px"},{key:"apt",label:t.col.apt,w:"45px"},{key:"fl",label:t.col.fl,w:"45px"},{key:"rooms",label:t.col.rooms,w:"50px"},{key:"type",label:t.col.type,w:"50px"},{key:"dir",label:t.col.dir,w:"90px"},{key:"sqm",label:t.col.sqm,w:"50px"},{key:"park",label:t.col.park,w:"45px"},{key:"price",label:t.col.price,w:"80px"},{key:"monthly",label:t.col.monthly,w:"75px"},{key:"market2026",label:t.col.market2026,w:"80px"},{key:"profit3",label:t.col.profit3,w:"75px"},{key:"profit5",label:t.col.profit5,w:"75px"},{key:"profit7",label:t.col.profit7,w:"75px"}];
+}
+
+function renderSummary(data){
+  const t=T[currentLang],el=document.getElementById("summaryCards");
+  const unsold=data.filter(d=>!isSold(d));
+  const avg=unsold.length?Math.round(unsold.reduce((s,d)=>s+d.price,0)/unsold.length):0;
+  const avgP5=unsold.length?Math.round(unsold.reduce((s,d)=>s+d.profit5,0)/unsold.length):0;
+  const avgMkt=unsold.length?Math.round(unsold.reduce((s,d)=>s+d.market2026,0)/unsold.length):0;
+  const minM=unsold.length?Math.min(...unsold.map(d=>monthly(d.price))):0;
+  const maxM=unsold.length?Math.max(...unsold.map(d=>monthly(d.price))):0;
+  const p2=unsold.filter(d=>d.park===2).length;
+  el.innerHTML=`<div class="summary-card"><div class="num">${unsold.length}</div><div class="label">${t.apartments}</div></div>
+    <div class="summary-card"><div class="num">${fmt(avg)}</div><div class="label">${t.avgPrice}</div></div>
+    <div class="summary-card"><div class="num" style="color:var(--blue)">${fmt(avgMkt)}</div><div class="label">${t.avgMarket||'שווי שוק 2026'}</div></div>
+    <div class="summary-card"><div class="num" style="color:var(--green)">${fmt(avgP5)}</div><div class="label">${t.avgProfit} (5%)</div></div>
+    <div class="summary-card"><div class="num">${fmt(minM)}-${fmt(maxM)}</div><div class="label">${t.monthlyRange}</div></div>
+    <div class="summary-card"><div class="num">${p2}</div><div class="label">${t.park2}</div></div>`;
+}
+
+function renderTable(data){
+  const t=T[currentLang],cols=getCols(),head=document.getElementById("tableHead"),body=document.getElementById("tableBody");
+  head.innerHTML=cols.map(c=>{
+    const arrow=sortCol===c.key?(sortDir===1?" ▲":" ▼"):"";
+    return `<th onclick="sort('${c.key}')" style="width:${c.w}">${c.label}<span class="arrow">${arrow}</span></th>`;
+  }).join("");
+  const sorted=[...data].sort((a,b)=>{
+    let va=a[sortCol],vb=b[sortCol];
+    if(sortCol==="monthly"){va=monthly(a.price);vb=monthly(b.price);}
+    if(sortCol==="rank"||sortCol==="sold"){va=a.profit5;vb=b.profit5;return vb-va;}
+    if(typeof va==="string") return sortDir*va.localeCompare(vb,"he");
+    return sortDir*(va-vb);
+  });
+  body.innerHTML=sorted.map((d,i)=>{
+    const isOpt1=d.b===5&&d.apt===6&&d.rooms===4;
+    const s=isSold(d);
+    const cls=`rooms${d.rooms}${isOpt1?" option1-row":""}${s?" sold-row":""}`;
+    const m=monthly(d.price);
+    const soldBtn=isAdmin?(s?`<button class="sold-btn sold" onclick="toggleSold(${d.b},${d.apt})">${t.soldS}</button>`:`<button class="sold-btn available" onclick="toggleSold(${d.b},${d.apt})">${t.avail}</button>`):(s?`<span class="sold-btn sold">${t.soldS}</span>`:`<span class="sold-btn available">${t.avail}</span>`);
+    return `<tr class="${cls}">
+      <td>${i+1}</td><td>${soldBtn}</td><td>${d.b}</td><td>${d.apt}</td><td>${d.fl}</td><td>${d.rooms}</td><td>${d.type}</td>
+      <td>${dirTag(d.dir,currentLang)}</td><td>${d.sqm}</td>
+      <td>${d.park===2?'<span class="park2">2</span>':d.park}</td><td>${fmt(d.price)}</td><td>${fmt(m)}</td>
+      <td style="color:var(--blue)">${fmt(d.market2026)}</td>
+      <td style="color:#888">${fmt(d.profit3)}</td>
+      <td style="color:var(--green);font-weight:bold">${fmt(d.profit5)}</td>
+      <td style="color:var(--green);font-weight:bold">${fmt(d.profit7)}</td></tr>`;
+  }).join("");
+}
+
+function sort(col){if(sortCol===col)sortDir*=-1;else{sortCol=col;sortDir=col==="profit5"||col==="profit3"||col==="profit7"||col==="market2026"||col==="fl"||col==="rooms"||col==="park"?-1:1;}render();}
+
+function renderCharts(data){
+  const t=T[currentLang];
+  const ctx1=document.getElementById("scatterChart").getContext("2d");
+  const ctx2=document.getElementById("profitChart").getContext("2d");
+  const ctx3=document.getElementById("pieChart").getContext("2d");
+  const ctx4=document.getElementById("floorChart").getContext("2d");
+  Object.values(charts).forEach(c=>c.destroy());
+  const unsold=data.filter(d=>!isSold(d));
+  const colors={3:"#27ae60",4:"#3498db",5:"#e74c3c"};
+  const sd=unsold.map(d=>({x:d.price/1000,y:d.fl,r:d.park===2?10:5,bg:colors[d.rooms]}));
+  charts.scatter=new Chart(ctx1,{type:"bubble",data:{datasets:[{data:sd.map(s=>({x:s.x,y:s.y,r:s.r})),backgroundColor:sd.map(s=>s.bg+"99"),borderColor:sd.map(s=>s.bg),borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:t.cs,font:{size:13}},legend:{display:false}},scales:{x:{title:{display:true,text:t.pa}},y:{title:{display:true,text:t.fa},min:0,max:11}}}});
+  const ps=[...unsold].sort((a,b)=>b.profit-a.profit).slice(0,20);
+  const lbl=currentLang==="ru"?"Д":"ב";
+  charts.profit=new Chart(ctx2,{type:"bar",data:{labels:ps.map(d=>lbl+d.b+"-"+d.apt),datasets:[{data:ps.map(d=>d.profit5/1000),backgroundColor:ps.map(d=>d.b===5&&d.apt===6?"#f5c518":colors[d.rooms]+"cc"),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:"y",plugins:{title:{display:true,text:t.cp,font:{size:13}},legend:{display:false}},scales:{x:{title:{display:true,text:t.pra}}}}});
+  const r3=unsold.filter(d=>d.rooms===3).length,r4=unsold.filter(d=>d.rooms===4).length,r5=unsold.filter(d=>d.rooms===5).length;
+  charts.pie=new Chart(ctx3,{type:"doughnut",data:{labels:[t.p3,t.p4,t.p5],datasets:[{data:[r3,r4,r5],backgroundColor:["#27ae60","#3498db","#e74c3c"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:t.cpi,font:{size:13}}}}});
+  const floors=[...new Set(unsold.map(d=>d.fl))].sort((a,b)=>a-b);
+  const fp=floors.map(f=>{const fd=unsold.filter(d=>d.fl===f);return Math.round(fd.reduce((s,d)=>s+d.profit,0)/fd.length/1000);});
+  charts.floor=new Chart(ctx4,{type:"bar",data:{labels:floors.map(f=>t.fp+f),datasets:[{data:fp,backgroundColor:floors.map(f=>`hsl(${f*25},70%,55%)`),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{title:{display:true,text:t.cf,font:{size:13}},legend:{display:false}},scales:{y:{title:{display:true,text:t.apra}}}}});
+}
+
+function render(){const data=getFiltered();renderSummary(data);renderTable(data);renderCharts(data);}
+
+function setupFilters(){
+  document.querySelectorAll("#roomFilter .btn").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll("#roomFilter .btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");filters.rooms=btn.dataset.val;render();};});
+  document.querySelectorAll("#parkFilter .btn").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll("#parkFilter .btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");filters.park=btn.dataset.val;render();};});
+  document.querySelectorAll("#buildFilter .btn").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll("#buildFilter .btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");filters.build=btn.dataset.val;render();};});
+  document.querySelectorAll("#soldFilter .btn").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll("#soldFilter .btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");filters.sold=btn.dataset.val;render();};});
+  document.getElementById("dirFilter").onchange=e=>{filters.dir=e.target.value;render();};
+  document.getElementById("floorFilter").oninput=e=>{filters.minFloor=+e.target.value;document.getElementById("floorLabel").textContent=T[currentLang].minFloor+": "+e.target.value;render();};
+  document.getElementById("priceFilter").oninput=e=>{filters.maxPrice=+e.target.value*1000;document.getElementById("priceLabel").textContent=T[currentLang].maxPrice+": "+Number(e.target.value).toLocaleString()+"K";render();};
+}
+
+function resetFilters(){
+  filters={rooms:"all",park:"all",build:"all",dir:"all",minFloor:1,maxPrice:1500000,sold:"hide"};
+  document.querySelectorAll(".btn-group .btn").forEach(b=>{b.classList.remove("active");if(b.dataset.val==="all"||b.dataset.val==="hide")b.classList.add("active");});
+  document.getElementById("dirFilter").value="all";
+  document.getElementById("floorFilter").value=1;
+  document.getElementById("priceFilter").value=1500;
+  document.getElementById("floorLabel").textContent=T[currentLang].minFloor+": 1";
+  document.getElementById("priceLabel").textContent=T[currentLang].maxPrice+": 1,500K";
+  render();
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.tab[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if(tab==='recommended') renderRecommended();
+}
+
+function scoreApt(d){
+  // Scoring: 4 rooms priority, parking count, floor height, west/SW direction, lower price
+  let score=0;
+  // Rooms: 4 rooms = best
+  if(d.rooms===4) score+=40;
+  else if(d.rooms===5) score+=25;
+  else score+=10;
+  // Parking: 2=big bonus
+  score += d.park * 20;
+  // Floor: higher=better (max 10 floors)
+  score += d.fl * 4;
+  // Direction scoring
+  if(d.dir==="מערב") score+=30; // West=sea, best
+  else if(d.dir.includes("דר-מע+דר-מז")||d.dir.includes("דר-מז+דר-מע")) score+=25; // SW+SE corner
+  else if(d.dir.includes("דר-מז")) score+=15; // SE sun
+  else if(d.dir==="מזרח") score+=5;
+  else if(d.dir.includes("צפ-מע+צפ-מז")||d.dir.includes("צפ-מז+צפ-מע")) score+=3; // NW+NE corner
+  else if(d.dir.includes("צפ-מע")) score+=2; // NW
+  // Price: cheaper = bonus (normalized)
+  score += Math.round((1500000-d.price)/20000);
+  return score;
+}
+
+function renderRecommended(){
+  const t=T[currentLang];
+  const available=DATA.filter(d=>!isSold(d));
+  const scored=available.map(d=>({...d,score:scoreApt(d)})).sort((a,b)=>b.score-a.score);
+
+  const isHe=currentLang==="he";
+  const cols=isHe?
+    ["#","ציון","בניין","דירה","קומה","חדרים","טיפוס","כיוון","שטח","חניות","מחיר","שווי 2026","רווח 3%","רווח 5%","רווח 7%","למה?"]:
+    ["#","Балл","Дом","Кв.","Этаж","Комн.","Тип","Направл.","Площ.","Парк.","Цена","Рынок 2026","Приб.3%","Приб.5%","Приб.7%","Почему?"];
+
+  document.getElementById("recHead").innerHTML=cols.map(c=>`<th>${c}</th>`).join("");
+
+  const maxScore=scored.length?scored[0].score:1;
+
+  document.getElementById("recBody").innerHTML=scored.map((d,i)=>{
+    const rankCls=i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":"rank-other";
+    const barW=Math.round(d.score/maxScore*80);
+    const m=monthly(d.price);
+    const isOpt1=d.b===5&&d.apt===6&&d.rooms===4;
+    const rowStyle=isOpt1?'style="background:var(--option1);font-weight:bold"':'';
+
+    // Generate reason
+    let reasons=[];
+    if(isHe){
+      if(d.park===2) reasons.push("2 חניות!");
+      if(d.dir==="מערב") reasons.push("כיוון ים");
+      else if(d.dir.includes("דר-מע")) reasons.push("פינה דרומית");
+      if(d.fl>=8) reasons.push("קומה גבוהה");
+      else if(d.fl>=5) reasons.push("קומה בינונית");
+      if(d.rooms===4) reasons.push("4 חד'");
+      if(d.price<1250000&&d.rooms===4) reasons.push("מחיר טוב");
+    } else {
+      if(d.park===2) reasons.push("2 парковки!");
+      if(d.dir==="מערב") reasons.push("вид на море");
+      else if(d.dir.includes("דר-מע")) reasons.push("южный угол");
+      if(d.fl>=8) reasons.push("высокий этаж");
+      else if(d.fl>=5) reasons.push("средний этаж");
+      if(d.rooms===4) reasons.push("4 комн.");
+      if(d.price<1250000&&d.rooms===4) reasons.push("хорошая цена");
+    }
+
+    return `<tr ${rowStyle}>
+      <td><span class="rank-badge ${rankCls}">${i+1}</span></td>
+      <td><span class="score-bar" style="width:${barW}px"></span> ${d.score}</td>
+      <td>${d.b}</td><td>${d.apt}</td><td>${d.fl}</td><td>${d.rooms}</td><td>${d.type}</td>
+      <td>${dirTag(d.dir,currentLang)}</td><td>${d.sqm}</td>
+      <td>${d.park===2?'<span class="park2">2</span>':d.park}</td>
+      <td>${fmt(d.price)}</td>
+      <td style="color:var(--blue)">${fmt(d.market2026)}</td>
+      <td style="color:#888">${fmt(d.profit3)}</td>
+      <td style="color:var(--green);font-weight:bold">${fmt(d.profit5)}</td>
+      <td style="color:var(--green);font-weight:bold">${fmt(d.profit7)}</td>
+      <td style="font-size:.75em;text-align:right;white-space:normal;max-width:140px">${reasons.join(", ")}</td>
+    </tr>`;
+  }).join("");
+
+  const noteHe=`ציון מחושב לפי: 4 חדרים (40 נק'), חניות (20 נק' לחנייה), קומה (4 נק' לקומה), כיוון מערב/ים (30 נק'), פינה דרומית (25 נק'), מחיר נמוך יותר (בונוס). שווי שוק: 17K/מ"ר × פרמיית קומה × פרמיית כיוון + חנייה. רווח 2031 = שווי×(1+עלייה)^5 - מחיר רכישה. דירות שנמכרו לא מוצגות.`;
+  const noteRu=`Рейтинг: 4 комнаты (40 б.), парковки (20 б.), этаж (4 б.), запад/море (30 б.), южный угол (25 б.), цена (бонус). Рынок: 17K/м² × этаж × направление + парковка. Прибыль 2031 = рынок×(1+рост)^5 - цена покупки. Проданные скрыты.`;
+  document.getElementById("recNote").textContent=currentLang==="he"?noteHe:noteRu;
+}
+
+// Populate option1 card dynamically
+const opt1=DATA.find(d=>d.b===5&&d.apt===6&&d.rooms===4);
+if(opt1){document.getElementById('opt1mkt').textContent=fmt(opt1.market2026);document.getElementById('opt1profit').textContent=fmt(opt1.profit5);}
+
+setupFilters();
+render();
+</script>
+</body>
+</html>
